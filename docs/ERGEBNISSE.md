@@ -19,7 +19,7 @@ Ein Programm erkennt aus einem Himmelskamera-Foto, welcher von 7 Wolkentypen zu 
 ![Leaderboard](results/1_leaderboard.png)
 
 **Was man sieht:** Score jeder Abgabe auf der Website.
-**Aussage:** Modell A allein: 93,81 %. A und B gemittelt: 96,05 %. Bestwert **97,12 %** (#10): Mittel aus 4 Modellen – A (`a_rotaug`), A feinjustiert (`a_ft_base224`), B 384 px und B 512 px. Datei: `submissions/sub10_best_A_2B_ftbase_97.12.csv`.\n\nEhrlich: Zwischen 96,05 % und 97,12 % liegen nur ~1–2 der 175 Validierungsbilder; auf unserem Holdout sind beide Ensembles gleich gut (0,92).
+**Aussage:** Modell A allein: 93,81 %. A und B gemittelt: 96,05 %. Bestwert **97,12 %** (#10): Mittel aus 4 Modellen – A (`a_rotaug`), A feinjustiert mit Pseudo-Labels (`a_ft_base224`: zusätzlich trainiert auf unbeschrifteten Abgabebildern, die A+B sehr sicher vorhergesagt haben – offen angegeben, siehe README), B 384 px und B 512 px. Datei: `submissions/sub10_best_A_2B_ftbase_97.12.csv`.\n\nEhrlich: Zwischen 96,05 % und 97,12 % liegen nur ~1–2 der 175 Validierungsbilder; auf unserem Holdout sind beide Ensembles gleich gut (0,92).
 
 ---
 
