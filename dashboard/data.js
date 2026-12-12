@@ -32,19 +32,9 @@ window.DASH_DATA = {
    "f1": 0.8689
   },
   {
-   "name": "b_convnext_tiny_384",
-   "label": "B: fine-tuned ConvNeXt-Tiny 384px",
-   "f1": 0.9057
-  },
-  {
    "name": "ens_logreg_dinov2",
    "label": "Ensemble 0.7 ConvNeXt + 0.3 DINOv2 (weights chosen on holdout)",
    "f1": 0.9232
-  },
-  {
-   "name": "ens_a_b",
-   "label": "Ensemble A + B (0.5 a_rotaug + 0.5 b_convnext_tiny_384)",
-   "f1": 0.9225
   }
  ],
  "per_class_f1": {
@@ -83,15 +73,6 @@ window.DASH_DATA = {
    0.8387,
    0.8354,
    0.8889
-  ],
-  "b_convnext_tiny_384": [
-   0.967,
-   0.75,
-   0.9167,
-   0.963,
-   0.8913,
-   0.9286,
-   0.9231
   ]
  },
  "confusion": {
