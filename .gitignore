@@ -1,0 +1,19 @@
+# Data & large artifacts – never push
+skyclass-dataset/
+features/
+*.pt
+*.pth
+*.npz
+*.zip
+
+# Secrets (team access code etc.)
+.env
+*.env
+secrets*
+access_code*
+
+# Python / Jupyter / OS
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
