@@ -124,11 +124,52 @@ Averaging the probabilities of A and B per image beats every single model on the
 
 The frozen-feature model (A) and the fine-tuned model (B) make different mistakes, so they correct each other.
 
+## Late additions: fine-tuned ConvNeXt-Base
+
+In the last hour we fine-tuned a larger model, ConvNeXt-Base (224 px, rotation and flip augmentation), twice:
+
+| Run | Training data | Holdout F1 | Predictions |
+|---|---|---|---|
+| `a_ft_base224` | training images **plus pseudo-labels**: hidden images where A + B were very confident, with their predicted class as label | 0.898 | `preds/a_ft_base224_*` |
+| `a_ft_base224_s1` | training images only, other random seed, 4 epochs | 0.887 | `preds/a_ft_base224_s1_*` |
+| `a_pseudo` | approach A retrained with the same pseudo-labels | 0.918 | `preds/a_pseudo_*` |
+
+Pseudo-labelling is a common semi-supervised method, but note: it uses the unlabelled submission images. We say this openly.
+
 ## Results
 
-- Best single models: **`a_rotaug` 0.911** (A) and **`b_convnext_tiny_384` 0.906** (B) holdout Macro-F1; best ensemble **A + B 0.923**.
-- Validation leaderboard: best team score **96.05 %** Macro-F1 (submission at 16:12; rank 8 of 12 at 17:03). The final ranking uses a separate test set.
-- Holdout scores are not comparable to the leaderboard: the leaderboard images come from other days. We use the holdout only to compare our models with each other.
+- Best single models: **`a_rotaug` 0.911** (A) and **`b_convnext_tiny_384` 0.906** (B) holdout Macro-F1; best holdout ensemble **A + B 0.923**.
+- **Validation leaderboard: best team score 97.12 % Macro-F1** (submissions #10 and #14), rank 7 of 12 at 18:20. The final ranking uses a separate test set.
+- **Final model** (submission #10, file `submissions/sub10_best_A_2B_ftbase_97.12.csv`): equal-weight average of `a_rotaug` + `b_convnext_tiny_384` + `b_convnext_tiny_512_nojitter` + `a_ft_base224`.
+- Holdout scores are not comparable to the leaderboard: the leaderboard images come from other days. On the holdout the 4-model ensemble scores 0.917, below A + B (0.923); on the leaderboard it is clearly better (97.12 % vs. 96.05 %). With only 175 validation and 277 holdout images, differences of about 1 point are within noise.
+
+### All leaderboard submissions
+
+Validation Macro-F1 as shown on the hackathon site (175 images). For the ranking, the best of the last 10 submissions counts.
+
+| # | Time | Model | Validation |
+|---|---|---|---|
+| 1 | 14:33 | first submission | 80.63 % |
+| 2 | 14:49 | – | 93.67 % |
+| 3 | 15:16 | – | 93.67 % |
+| 4 | 16:06 | A alone | 93.81 % |
+| 5 | 16:12 | A + B | 96.05 % |
+| 6 | 16:35 | – | 93.67 % |
+| 7 | 17:08 | `a_rotaug` + `b_convnext_tiny_384` | 96.05 % |
+| 8 | 17:09 | `a_rotaug` + both B runs | 96.05 % |
+| 9 | 17:59 | `a_rotaug` + `a_pseudo` + B | 95.09 % |
+| **10** | **17:59** | **`a_rotaug` + both B runs + `a_ft_base224`** | **97.12 %** |
+| 11 | 17:59 | `a_rotaug` + B + `a_ft_base224` | 96.61 % |
+| 12 | 18:00 | as #10, `a_ft_base224` double weight | 95.83 % |
+| 13 | 18:02 | – | 95.77 % |
+| **14** | **18:04** | **#10 re-submitted, so the best file stays in the last 10** | **97.12 %** |
+| 15 | 18:14 | – | 95.31 % |
+| 16 | 18:20 | `a_rotaug` + both B runs + `a_ft_base224` + `a_ft_base224_s1` | 94.91 % |
+| 17 | 18:20 | `a_rotaug` + both B runs + `a_ft_base224_s1` (no pseudo-labels) | 95.33 % |
+
+– = model not documented in the repo.
+
+**What happened at 18:20:** we added the second ConvNeXt-Base run (`a_ft_base224_s1`, trained without pseudo-labels) to the ensemble, once together with the first fine-tune (#16) and once instead of it (#17). Both scored lower (94.91 % and 95.33 %), so they did not improve our best score of 97.12 %; that score still counts because #10 and #14 are within the last 10 submissions. Other teams improved in the meantime, so our validation rank moved from 6 to 7. The second fine-tune was weaker on its own (holdout 0.887) and the run without pseudo-labels did not help the ensemble.
 
 ## Repository
 
@@ -139,6 +180,7 @@ c_eval.ipynb            C – evaluation, ensembles, submissions
 skyclass_starter.ipynb  official starter notebook
 shared/holdout_ids.csv  shared holdout (do not change)
 preds/                  probabilities of every model (holdout + hidden)
+submissions/            best leaderboard submission (#10, 97.12 %)
 models/                 B – fine-tuned ConvNeXt-Tiny 512 weights (fp16), for Grad-CAM
 docs/img/               figures used in this README
 ```
