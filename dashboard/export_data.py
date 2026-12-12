@@ -20,7 +20,8 @@ def scores(name):
     return y, pred, df[P].values
 
 models = {"a_logreg": "ConvNeXt 224px, 4 rotations", "a_rotaug": "ConvNeXt 224px, rotations as training samples",
-          "a_convnext384": "ConvNeXt 384px", "a_dinov2": "DINOv2 ViT-B 224px"}
+          "a_convnext384": "ConvNeXt 384px", "a_dinov2": "DINOv2 ViT-B 224px",
+          "b_convnext_tiny_384": "B: fine-tuned ConvNeXt-Tiny 384px"}
 models = {k: v for k, v in models.items() if (ROOT / "preds" / f"{k}_holdout.csv").exists()}
 f1 = lambda y, p: float(f1_score(y, p, labels=range(7), average="macro", zero_division=0))
 
@@ -33,6 +34,11 @@ if {"a_logreg", "a_dinov2"} <= models.keys():
     y, _, pa = scores("a_logreg"); _, _, pb = scores("a_dinov2")
     experiments.append({"name": "ens_logreg_dinov2", "label": "Ensemble 0.7 ConvNeXt + 0.3 DINOv2 (weights chosen on holdout)",
                         "f1": round(f1(y, (0.7 * pa + 0.3 * pb).argmax(1)), 4)})
+
+if {"a_rotaug", "b_convnext_tiny_384"} <= models.keys():
+    y, _, pa = scores("a_rotaug"); _, _, pb = scores("b_convnext_tiny_384")
+    experiments.append({"name": "ens_a_b", "label": "Ensemble A + B (0.5 a_rotaug + 0.5 b_convnext_tiny_384)",
+                        "f1": round(f1(y, (0.5 * pa + 0.5 * pb).argmax(1)), 4)})
 
 best = "a_rotaug" if "a_rotaug" in models else "a_logreg"
 y, pred, _ = scores(best)
