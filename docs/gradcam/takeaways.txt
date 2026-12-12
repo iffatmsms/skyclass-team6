@@ -1,0 +1,3 @@
+Model holdout Macro-F1: 0.9165
+Share of Grad-CAM attention inside the sky area (mean over 259 correct holdout images): 92.6% (sky area covers 78.5% of the image)
+Stratus->Cb/Ns errors: 6 of 43; Sc/As->Stratus errors: 3 of 98

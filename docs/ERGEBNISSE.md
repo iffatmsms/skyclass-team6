@@ -64,7 +64,7 @@ Ein Programm erkennt aus einem Himmelskamera-Foto, welcher von 7 Wolkentypen zu 
 
 **Was man sieht:** Oben das Foto, unten eine Heatmap: **rot = hier hat das Modell für seine Entscheidung hingeschaut**, blau = unwichtig. (Modell B, 512 px)
 **Aussage:**
-- Das Modell schaut **in den Himmel, nicht auf den schwarzen Rand**.
+- Das Modell schaut **in den Himmel, nicht auf den schwarzen Rand**: Über 259 richtig erkannte Holdout-Bilder liegen **92,6 % der Aufmerksamkeit im Himmelsbereich** (der nur 78,5 % des Bildes ausmacht).
 - Bei Wolken mit Struktur schaut es **auf die Wolken selbst**: Cumulus → einzelne Wolkenballen, Altocumulus → kleine Wolkenfelder.
 - Bei gleichmäßigen Decken (Stratus) gibt es keine Struktur in der Mitte → es schaut auf den Ring am Horizont.
 - Ehrlich: Bei „Clear sky“ schaut es teils auf den **Kameramast** (Strich oben rechts) – ein Hinweis, dass Modelle auch Abkürzungen über Bild-Artefakte nehmen können.
