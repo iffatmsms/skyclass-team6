@@ -25,3 +25,6 @@ __pycache__/
 /sample_submission.csv
 /submission.csv
 *.part
+
+# LightningChart license key (personal, never push)
+dashboard/license.local.js
