@@ -4,6 +4,11 @@
 
 A ground-based fisheye camera photographs the whole sky (180°). Our task: predict which of **7 cloud types** an image shows. Knowing the cloud type helps forecast short-term **solar power**, supports **weather forecasting** and complements **earth observation**.
 
+> **TL;DR** – Final model: equal-weight ensemble of 4 ConvNeXt models (1 frozen + logistic regression, 3 fine-tuned). **97.12 % Macro-F1** on the validation leaderboard. Key insight: the sky has no "up", so we use rotations in training and prediction. Grad-CAM shows the model looks at the clouds.
+> **All results and figures on one page: [docs/RESULTS.md](docs/RESULTS.md)**
+
+![Leaderboard progress](docs/results/1_leaderboard.png)
+
 ![Three training images per class](docs/img/samples.jpg)
 
 | Class | Name | Train images |
@@ -136,6 +141,17 @@ In the last hour we fine-tuned a larger model, ConvNeXt-Base (224 px, rotation a
 
 Pseudo-labelling is a common semi-supervised method, but note: it uses the unlabelled submission images. We say this openly.
 
+## Where does the model look? (Grad-CAM)
+
+Grad-CAM heatmaps for the fine-tuned ConvNeXt-Tiny (512 px): red = regions that drove the decision.
+
+![Grad-CAM per class](docs/gradcam/gradcam_per_class.png)
+
+- On 259 correctly classified holdout images, **92.6 % of the attention lies inside the sky area** (which covers 78.5 % of the image) – the model uses the clouds, not the black border.
+- For structured clouds it looks at the clouds themselves (single Cumulus heaps, small Altocumulus cells); for uniform Stratus decks at the ring near the horizon.
+- Error case: Stratus images predicted as Nimbostratus show small dark spots – most likely water drops or dirt on the camera dome. The model reads them as "rain" ([figure](docs/gradcam/gradcam_errors.png)).
+- Overfitting check and a t-SNE cluster plot of the image features: see [docs/RESULTS.md](docs/RESULTS.md).
+
 ## Results
 
 - Best single models: **`a_rotaug` 0.911** (A) and **`b_convnext_tiny_384` 0.906** (B) holdout Macro-F1; best holdout ensemble **A + B 0.923**.
@@ -182,7 +198,11 @@ shared/holdout_ids.csv  shared holdout (do not change)
 preds/                  probabilities of every model (holdout + hidden)
 submissions/            best leaderboard submission (#10, 97.12 %)
 models/                 B – fine-tuned ConvNeXt-Tiny 512 weights (fp16), for Grad-CAM
-docs/img/               figures used in this README
+docs/RESULTS.md         all results and figures on one page
+docs/img/               figures of approach A
+docs/results/           result charts (leaderboard, models, per-class F1, confusion matrix, clusters, overfitting)
+docs/gradcam/           Grad-CAM heatmaps
+scripts/                gradcam.py, results_figures.py, embedding_overfitting.py (regenerate the figures)
 ```
 
 ## Reproduce approach A
