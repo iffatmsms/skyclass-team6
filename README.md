@@ -93,11 +93,42 @@ A model without rotations loses clearly when the camera orientation changes. Ave
 - The rare classes are the weakest: Cumulonimbus/Nimbostratus 0.85, Altocumulus/Cirrocumulus 0.88.
 - Predictions on the hidden images have almost the same class distribution as the training data (e.g. classes 1 and 6 each ≈ 4.5 %), so no class is ignored.
 
+## Approach B – fine-tuning on GPU
+
+`b_finetune.ipynb` (Google Colab, T4 GPU) fine-tunes the whole network instead of freezing it:
+
+- **Model:** `convnext_tiny.fb_in22k_ft_in1k` (timm), AdamW (lr 2e-4, weight decay 0.05), one-cycle schedule, label smoothing 0.1, drop path 0.1.
+- **Augmentation:** random rotation up to 180°, horizontal and vertical flips, light random crop (85–100 %) – again because the sky has no orientation.
+- **Imbalance:** class-weighted loss.
+- **Prediction:** average over 8 views (4 rotations × mirror).
+- Trained on the same split as everyone else; the shared holdout is never used for training. The best epoch is picked by holdout Macro-F1, so B's holdout scores are slightly optimistic.
+
+| Run | Setting | Holdout F1 |
+|---|---|---|
+| `b_convnext_tiny_384` | 384 px, 12 epochs, with colour jitter | 0.918 without TTA (best epoch 5), **0.906** with 8-view TTA |
+| `b_convnext_tiny_512_nojitter` | 512 px, 8 epochs, without colour jitter | 0.905 |
+
+**Finding of B: brightness is a signal, not noise.** With colour jitter, Nimbostratus was often predicted as Stratus (4 of 13 holdout images) – the two grey decks differ mainly in brightness. Run 2 therefore turns colour jitter off.
+
+## Ensemble A + B
+
+Averaging the probabilities of A and B per image beats every single model on the holdout:
+
+| Combination | Holdout F1 |
+|---|---|
+| `a_rotaug` alone | 0.911 |
+| `b_convnext_tiny_384` alone | 0.906 |
+| **0.5 × `a_rotaug` + 0.5 × `b_convnext_tiny_384`** | **0.923** (0.923–0.924 for weights 0.3–0.7, so not a tuning artefact) |
+| 0.5 × `a_rotaug` + 0.5 × `b_convnext_tiny_512_nojitter` | 0.917 |
+| `a_rotaug` + both B runs | 0.917 |
+
+The frozen-feature model (A) and the fine-tuned model (B) make different mistakes, so they correct each other.
+
 ## Results
 
-- Best single model of A: **`a_rotaug`, holdout Macro-F1 0.911**.
-- Validation leaderboard: best team score **93.67 %** (rank 6 of 12 at 15:16). The final ranking uses a separate test set.
-- Holdout scores are not comparable to the leaderboard: the leaderboard images come from other days.
+- Best single models: **`a_rotaug` 0.911** (A) and **`b_convnext_tiny_384` 0.906** (B) holdout Macro-F1; best ensemble **A + B 0.923**.
+- Validation leaderboard: best team score **96.05 %** Macro-F1 (submission at 16:12; rank 8 of 12 at 17:03). The final ranking uses a separate test set.
+- Holdout scores are not comparable to the leaderboard: the leaderboard images come from other days. We use the holdout only to compare our models with each other.
 
 ## Repository
 
@@ -108,6 +139,7 @@ c_eval.ipynb            C – evaluation, ensembles, submissions
 skyclass_starter.ipynb  official starter notebook
 shared/holdout_ids.csv  shared holdout (do not change)
 preds/                  probabilities of every model (holdout + hidden)
+models/                 B – fine-tuned ConvNeXt-Tiny 512 weights (fp16), for Grad-CAM
 docs/img/               figures used in this README
 ```
 
@@ -122,4 +154,4 @@ python3 -m venv .venv
 
 Change `BACKBONE`, `SIZE`, `TTA` and `NAME` in the settings cell for other variants. Features are cached in `features/`; the second run of the same backbone takes seconds.
 
-**Not pushed:** cached features (`features/`), model weights (`*.pt`, `*.pth`) and the team access code (see `.gitignore`).
+**Not pushed:** cached features (`features/`) and the team access code (see `.gitignore`). Model weights are ignored by default; only B's Grad-CAM model in `models/` was added on purpose.
