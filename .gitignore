@@ -17,3 +17,11 @@ access_code*
 __pycache__/
 .ipynb_checkpoints/
 .DS_Store
+
+# Root copies of the dataset (created when running the starter notebook from repo root)
+/images/
+/classes.json
+/manifest.csv
+/sample_submission.csv
+/submission.csv
+*.part
