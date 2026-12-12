@@ -25,8 +25,8 @@ def scores(name):
             f1_score(y, p, labels=range(7), average=None, zero_division=0), confusion_matrix(y, p, labels=range(7)))
 
 # 1) leaderboard progression ------------------------------------------------
-lb = [("#1", "", 80.63), ("#2", "", 93.67), ("#3", "", 93.67),
-      ("#4", "A alone", 93.81), ("#5", "A + B ensemble", 96.05)]
+lb = [("#1", "", 80.63), ("#2", "", 93.67), ("#4", "A alone", 93.81),
+      ("#5", "A + B", 96.05), ("#10", "A + 2×B + A-ft\n(4 models)", 97.12)]
 fig, ax = plt.subplots(figsize=(8, 4.2))
 x = np.arange(len(lb)); y = [v for *_, v in lb]
 ax.plot(x, y, color=BLUE, lw=2, marker="o", ms=8, markeredgecolor="white", markeredgewidth=2, zorder=3)
@@ -35,9 +35,9 @@ for xi, (_, lab, v) in zip(x, lb):
         ax.annotate(f"{v:.2f} %" + (f"\n{lab}" if lab else ""), (xi, v), textcoords="offset points",
                     xytext=(0, 12), ha="center", fontsize=11, color=TEXT)
 ax.set_xticks(x, [s for s, *_ in lb]); ax.set_xlabel("Submission")
-ax.set_ylabel("Macro-F1 (validation leaderboard, %)"); ax.set_ylim(75, 100)
+ax.set_ylabel("Macro-F1 (validation leaderboard, %)"); ax.set_ylim(75, 101)
 ax.grid(axis="y", color=GRID); ax.set_axisbelow(True)
-ax.set_title("Leaderboard: the A+B ensemble gives the biggest jump", loc="left", color=TEXT, fontsize=13)
+ax.set_title("Leaderboard: combining different models gives the jumps", loc="left", color=TEXT, fontsize=13)
 plt.tight_layout(); fig.savefig(OUT / "1_leaderboard.png", bbox_inches="tight", pad_inches=0.25); plt.close(fig)
 
 # 2) model comparison on holdout --------------------------------------------
